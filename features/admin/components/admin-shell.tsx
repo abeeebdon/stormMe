@@ -3,20 +3,23 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { ArrowLeft, ShieldCheck } from "lucide-react";
-import { roleLabels, type Viewer } from "@/features/auth/role";
+import { roleLabels } from "@/features/auth/role";
 import { getUserById } from "@/features/channels/data";
 import { SignOutButton } from "@/features/layout/sign-out-button";
-import { useSessionQuery } from "@/features/rooms/hooks";
 import { AdminNav } from "./admin-nav";
+import { useAppSelector } from "@/store/hooks";
+import { redirect } from "next/navigation";
 
 type AdminShellProps = {
-  initialViewer: Viewer;
+  // initialViewer: Viewer;
   children: ReactNode;
 };
 
-export function AdminShell({ initialViewer, children }: AdminShellProps) {
-  const sessionQuery = useSessionQuery(initialViewer);
-  const viewer = sessionQuery.data ?? initialViewer;
+export function AdminShell({ children }: AdminShellProps) {
+  const viewer = useAppSelector((state) => state.auth.viewer);
+  if (viewer.role !== "superadmin") {
+    redirect("/rooms");
+  }
   const viewerUser = getUserById(viewer.email);
   const isSuperAdmin = viewer.role === "superadmin";
 
@@ -32,7 +35,9 @@ export function AdminShell({ initialViewer, children }: AdminShellProps) {
               <ShieldCheck className="h-4 w-4" aria-hidden="true" />
             </span>
             stormMe
-            <span className="font-normal text-subtle-foreground">Super admin</span>
+            <span className="font-normal text-subtle-foreground">
+              Super admin
+            </span>
           </Link>
 
           <AdminNav />

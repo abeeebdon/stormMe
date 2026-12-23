@@ -4,13 +4,10 @@ import { LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { logout } from "@/features/auth/api";
 import { removeAccessToken } from "@/features/auth/token";
-import { viewerSet } from "@/store/auth-slice";
-import { useAppDispatch } from "@/store/hooks";
 import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 
 export function SignOutButton() {
-  const dispatch = useAppDispatch();
   const queryClient = useQueryClient();
   const router = useRouter();
 
@@ -21,7 +18,6 @@ export function SignOutButton() {
       // Ignore logout failures; still clear local state and redirect.
     }
 
-    dispatch(viewerSet(null));
     removeAccessToken();
     queryClient.clear();
     router.replace("/login");
