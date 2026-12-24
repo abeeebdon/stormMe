@@ -15,6 +15,7 @@ export async function register(input: {
   email: string;
   password: string;
   acceptedTerms?: boolean;
+  emailRedirectTo: string;
 }) {
   return api<{ otpRequired: true }>("/auth/register", {
     method: "POST",

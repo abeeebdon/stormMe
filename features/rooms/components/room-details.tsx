@@ -8,25 +8,25 @@ import {
   ShieldCheck,
   Users,
 } from "lucide-react";
-import type { Viewer } from "@/features/auth/role";
 import { UserAvatar } from "@/features/channels/components/user-avatar";
 import { getUserById } from "@/features/channels/data";
 import { getRoomUnread } from "../data";
 import type { Room } from "../roomType";
 import { AddMemberForm } from "./add-member-form";
 import { PromoteMemberButton } from "./promote-member-button";
+import { RemoveMemberButton } from "./remove-member-button";
 import { RoomAvatar } from "./room-avatar";
 import { RoomInviteLink } from "./room-invite-link";
+import { useAppSelector } from "@/store/hooks";
 
 type RoomDetailsProps = {
   room: Room;
-  viewer: Viewer;
 };
 
-export function RoomDetails({ room, viewer }: RoomDetailsProps) {
-  const isRoomAdmin = room.adminEmails.includes(
-    viewer.email.trim().toLowerCase(),
-  );
+export function RoomDetails({ room }: RoomDetailsProps) {
+  const viewer = useAppSelector((state) => state.auth.viewer);
+  const viewerEmail = viewer.email.trim().toLowerCase();
+  const isRoomAdmin = room.adminEmails.includes(viewerEmail);
   const unread = getRoomUnread(room);
   const totalQuestions = room.channels.reduce(
     (total, channel) => total + channel.messages.length,
@@ -120,38 +120,45 @@ export function RoomDetails({ room, viewer }: RoomDetailsProps) {
           </section>
 
           {isRoomAdmin && (
-            <section
-              aria-labelledby="invite-people-heading"
-              className="rounded-3xl border border-primary/25 bg-surface p-5 shadow-sm"
-            >
-              <h2
-                id="invite-people-heading"
-                className="flex items-center gap-2 text-sm font-bold text-foreground"
+            <>
+              <section
+                aria-labelledby="invite-people-heading"
+                className="rounded-3xl border border-primary/25 bg-surface p-5 shadow-sm"
               >
-                <ShieldCheck
-                  className="h-4 w-4 text-primary"
-                  aria-hidden="true"
-                />
-                Invite people
-              </h2>
-              <p className="mt-1 text-xs leading-5 text-muted-foreground">
-                Share the invite link, or add someone directly by email. Only
-                room admins can see this panel.
-              </p>
-
-              <div className="mt-3">
-                {room.inviteCode && (
-                  <RoomInviteLink
-                    roomId={room.id}
-                    inviteCode={room.inviteCode}
+                <h2
+                  id="invite-people-heading"
+                  className="flex items-center gap-2 text-sm font-bold text-foreground"
+                >
+                  <ShieldCheck
+                    className="h-4 w-4 text-primary"
+                    aria-hidden="true"
                   />
-                )}
-              </div>
+                  Invite people
+                </h2>
+                <p className="mt-1 text-xs leading-5 text-muted-foreground">
+                  Share the invite link, or add someone directly by email. Only
+                  room admins can see this panel.
+                </p>
+                <div className="mt-3">
+                  {room.inviteCode && (
+                    <RoomInviteLink
+                      roomId={room.id}
+                      inviteCode={room.inviteCode}
+                    />
+                  )}
+                </div>
+              </section>
 
-              <div className="mt-4">
-                <AddMemberForm roomId={room.id} />
-              </div>
-            </section>
+              <section
+                aria-labelledby="invite-people-heading"
+                className="rounded-3xl border border-primary/25 bg-surface p-5 shadow-sm"
+              >
+                <div className="mt-4">
+                  <p className="mb-2 text-primary">Add New Member</p>
+                  <AddMemberForm roomId={room.id} />
+                </div>
+              </section>
+            </>
           )}
 
           <section aria-labelledby="admins-heading">
@@ -241,11 +248,23 @@ export function RoomDetails({ room, viewer }: RoomDetailsProps) {
                     >
                       {isMemberAdmin ? "Room admin" : "Member"}
                     </span>
-                    {isRoomAdmin && !isMemberAdmin && (
-                      <PromoteMemberButton
-                        roomId={room.id}
-                        email={memberEmail}
-                      />
+                    {isRoomAdmin && (
+                      <div className="flex shrink-0 items-center gap-1.5">
+                        {!isMemberAdmin && (
+                          <PromoteMemberButton
+                            roomId={room.id}
+                            email={memberEmail}
+                            name={member.name}
+                          />
+                        )}
+                        {memberEmail !== viewerEmail && (
+                          <RemoveMemberButton
+                            roomId={room.id}
+                            email={memberEmail}
+                            name={member.name}
+                          />
+                        )}
+                      </div>
                     )}
                   </li>
                 );

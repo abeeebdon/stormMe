@@ -21,6 +21,11 @@ export const createRoomSchema = z.object({
 export type CreateRoomValues = z.infer<typeof createRoomSchema>;
 
 export const addMemberSchema = z.object({
+  name: z
+    .string()
+    .trim()
+    .min(1, "Enter a name.")
+    .max(80, "Keep the name under 80 characters."),
   email: z
     .string()
     .trim()

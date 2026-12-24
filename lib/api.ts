@@ -18,7 +18,7 @@ export class ApiError extends Error {
  * rewrite). Set `NEXT_PUBLIC_API_URL` to call a backend on another origin
  * directly, e.g. `http://localhost:3000/api`.
  */
-export const API_BASE_URL = process.env.NEXT_PUBLIC_URL ?? "/api";
+export const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? "/api";
 
 /** Standard envelope the backend wraps every response in. */
 type ApiEnvelope<T> = {

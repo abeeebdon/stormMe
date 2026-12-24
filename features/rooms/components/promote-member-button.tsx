@@ -8,11 +8,13 @@ import { usePromoteRoomMemberMutation } from "../hooks";
 type PromoteMemberButtonProps = {
   roomId: string;
   email: string;
+  name: string;
 };
 
 export function PromoteMemberButton({
   roomId,
   email,
+  name,
 }: PromoteMemberButtonProps) {
   const promote = usePromoteRoomMemberMutation();
   const [error, setError] = useState<string | null>(null);
@@ -23,7 +25,7 @@ export function PromoteMemberButton({
     setIsPromoting(true);
 
     try {
-      const result = await promote.mutateAsync({ roomId, email });
+      const result = await promote.mutateAsync({ roomId, email, name });
 
       if (result.error) {
         setError(result.error);

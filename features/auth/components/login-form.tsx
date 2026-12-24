@@ -1,14 +1,14 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
 import { FieldGroup } from "@/components/ui/field";
-import { login } from "@/features/auth/api";
+import { login, resendOtp } from "@/features/auth/api";
 import { AuthHeading } from "@/features/auth/components/auth-heading";
 import { FormMessage } from "@/features/auth/components/form-message";
 import { PasswordField } from "@/features/auth/components/password-field";
 import { SubmitButton } from "@/features/auth/components/submit-button";
 import { TextField } from "@/features/auth/components/text-field";
 import { sanitizeNextPath } from "@/features/auth/route-rules";
-import { setAuthFlow, setPendingEmail } from "@/features/auth/storage";
 import { setAccessToken } from "@/features/auth/token";
 import { loginSchema, type LoginValues } from "@/features/auth/validation";
 import { ApiError } from "@/lib/api";
@@ -27,6 +27,11 @@ export function LoginForm() {
   const [rememberMe, setRememberMe] = useState(true);
   const [formError, setFormError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [verificationEmail, setVerificationEmail] = useState<string | null>(
+    null,
+  );
+  const [resendMessage, setResendMessage] = useState<string | null>(null);
+  const [isResending, setIsResending] = useState(false);
   const {
     register,
     handleSubmit,
@@ -40,8 +45,9 @@ export function LoginForm() {
     setFormError(null);
     setIsSubmitting(true);
 
+    const emailAddress = values.email.trim().toLowerCase();
+
     try {
-      const emailAddress = values.email.trim().toLowerCase();
       const data = await login({
         email: emailAddress,
         password: values.password,
@@ -55,9 +61,9 @@ export function LoginForm() {
       router.push(nextPath);
     } catch (error) {
       if (error instanceof ApiError && error.status === 403) {
-        setAuthFlow("register");
-        setPendingEmail(values.email.trim().toLowerCase());
-        router.push("/otp");
+        setVerificationEmail(emailAddress);
+        setResendMessage(null);
+        setFormError(error.message);
         return;
       }
 
@@ -68,6 +74,30 @@ export function LoginForm() {
       );
     } finally {
       setIsSubmitting(false);
+    }
+  };
+
+  const handleResendVerification = async () => {
+    if (!verificationEmail) {
+      return;
+    }
+
+    setResendMessage(null);
+    setIsResending(true);
+
+    try {
+      await resendOtp({ email: verificationEmail });
+      setResendMessage(
+        "A fresh verification code has been sent to your email.",
+      );
+    } catch (error) {
+      setFormError(
+        error instanceof ApiError
+          ? error.message
+          : "Something went wrong. Please try again.",
+      );
+    } finally {
+      setIsResending(false);
     }
   };
 
@@ -129,6 +159,28 @@ export function LoginForm() {
           <ArrowRight className="h-4 w-4" aria-hidden="true" />
         </SubmitButton>
       </form>
+
+      {verificationEmail && (
+        <div className="mt-5 rounded-xl border border-border bg-muted/40 p-4">
+          <p className="text-sm text-muted-foreground">
+            Didn&apos;t receive the email? Check your spam folder or resend the
+            verification code.
+          </p>
+          <div className="mt-3 flex flex-wrap items-center gap-3">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={handleResendVerification}
+              disabled={isResending}
+            >
+              {isResending ? "Resending..." : "Resend email"}
+            </Button>
+            {resendMessage && (
+              <span className="text-sm text-success">{resendMessage}</span>
+            )}
+          </div>
+        </div>
+      )}
 
       <p className="mt-6 text-center text-sm text-muted-foreground">
         Don&apos;t have an account?{" "}

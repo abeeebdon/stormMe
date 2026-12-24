@@ -49,6 +49,7 @@ export function RegisterForm() {
         email: values.email,
         password: values.password,
         acceptedTerms: values.acceptedTerms,
+        emailRedirectTo: `${window.location.origin}/auth/callback`,
       });
 
       router.push("/auth/login")

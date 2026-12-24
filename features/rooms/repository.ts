@@ -45,12 +45,13 @@ export async function createRoom(
 
 export async function addRoomMember(input: {
   roomId: string;
+  name: string;
   email: string;
 }): Promise<ActionResult> {
   return toActionResult(
     api(`/rooms/${input.roomId}/members`, {
       method: "POST",
-      body: JSON.stringify({ email: input.email }),
+      body: JSON.stringify({ name: input.name, email: input.email }),
     }),
   );
 }
@@ -58,11 +59,23 @@ export async function addRoomMember(input: {
 export async function promoteRoomAdmin(input: {
   roomId: string;
   email: string;
+  name: string;
 }): Promise<ActionResult> {
   return toActionResult(
     api(`/rooms/${input.roomId}/admins`, {
       method: "POST",
-      body: JSON.stringify({ email: input.email }),
+      body: JSON.stringify({ email: input.email, name: input.name }),
+    }),
+  );
+}
+
+export async function removeRoomMember(input: {
+  roomId: string;
+  email: string;
+}): Promise<ActionResult> {
+  return toActionResult(
+    api(`/rooms/${input.roomId}/members/${encodeURIComponent(input.email)}`, {
+      method: "DELETE",
     }),
   );
 }

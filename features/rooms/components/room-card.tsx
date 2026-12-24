@@ -1,16 +1,25 @@
 import Link from "next/link";
 import { Hash, Users } from "lucide-react";
 import { formatUnread } from "@/features/channels/icons";
+import { useAppSelector } from "@/store/hooks";
 import { getRoomUnread } from "../data";
 import type { Room } from "../roomType";
 import { RoomAvatar } from "./room-avatar";
 
 export function RoomCard({ room }: { room: Room }) {
+  const viewer = useAppSelector((state) => state.auth.viewer);
+  const viewerEmail = viewer?.email?.trim().toLowerCase();
+  const isOwnRoom = Boolean(viewerEmail) && room.adminEmails[0] === viewerEmail;
   const unread = getRoomUnread(room);
+  console.log(room);
   return (
     <Link
       href={`/rooms/${room.id}`}
-      className="group flex h-full flex-col rounded-3xl border border-border/80 bg-surface p-5 shadow-sm transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-lg hover:shadow-night/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+      className={`group flex h-full flex-col rounded-3xl border p-5 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-lg hover:shadow-night/5 focus-visible:outline-2 focus-visible:outline-offset-2 border-border/80  focus-visible:outline-primary hover:border-primary/40 ${
+        isOwnRoom
+          ? " bg-linear-to-br from-white to-success-surface/70 "
+          : "bg-surface "
+      }`}
     >
       <div className="flex items-start gap-4">
         <RoomAvatar

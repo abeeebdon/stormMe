@@ -28,7 +28,7 @@ export function AddMemberForm({ roomId }: { roomId: string }) {
     formState: { errors },
   } = useForm<AddMemberValues>({
     resolver: zodResolver(addMemberSchema),
-    defaultValues: { email: "" },
+    defaultValues: { name: "", email: "" },
   });
 
   const onSubmit = async (values: AddMemberValues) => {
@@ -38,6 +38,7 @@ export function AddMemberForm({ roomId }: { roomId: string }) {
     try {
       const result = await addMember.mutateAsync({
         roomId,
+        name: values.name,
         email: values.email,
       });
 
@@ -59,13 +60,28 @@ export function AddMemberForm({ roomId }: { roomId: string }) {
   };
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} noValidate>
+    <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
+      <Field data-invalid={errors.name ? true : undefined}>
+        <FieldLabel htmlFor="member-name" className="text-foreground">
+          Name
+        </FieldLabel>
+        <Input
+          id="member-name"
+          type="text"
+          placeholder="Ada Lovelace"
+          autoComplete="name"
+          aria-invalid={errors.name ? true : undefined}
+          className="h-10 rounded-xl bg-surface"
+          {...register("name")}
+        />
+        {errors.name && (
+          <FieldError className="text-xs">{errors.name.message}</FieldError>
+        )}
+      </Field>
+
       <Field data-invalid={errors.email ? true : undefined}>
-        <FieldLabel
-          htmlFor="member-email"
-          className="text-foreground"
-        >
-          Add a person by email
+        <FieldLabel htmlFor="member-email" className="text-foreground">
+          Email address
         </FieldLabel>
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
           <Input
@@ -91,11 +107,7 @@ export function AddMemberForm({ roomId }: { roomId: string }) {
         )}
       </Field>
 
-      {message && (
-        <div className="mt-3">
-          <FormMessage tone={message.tone}>{message.text}</FormMessage>
-        </div>
-      )}
+      {message && <FormMessage tone={message.tone}>{message.text}</FormMessage>}
     </form>
   );
 }

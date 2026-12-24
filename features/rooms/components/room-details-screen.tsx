@@ -5,20 +5,17 @@ import { canOpenRoom, getRoomFor } from "@/features/rooms/room-access";
 import { RoomDetails } from "./room-details";
 import { RoomMissing } from "./room-missing";
 import { ScreenLoading } from "./screen-loading";
+import { useGetRoom } from "../hooks/useGetRooms";
 
 export function RoomDetailsScreen({ roomId }: { roomId: string }) {
-  const viewer = useViewer();
-  const workspaceQuery = useWorkspaceQuery();
-  const workspace = workspaceQuery.data;
-  const room = viewer && workspace ? getRoomFor(workspace, roomId) : undefined;
-
-  if (!viewer || !workspace) {
+  const { data: room, isPending } = useGetRoom(roomId);
+  if (isPending) {
     return <ScreenLoading label="Loading room details…" />;
   }
 
-  if (!room || !canOpenRoom(room, viewer)) {
+  if (!room) {
     return <RoomMissing />;
   }
 
-  return <RoomDetails room={room} viewer={viewer} />;
+  return <RoomDetails room={room} />;
 }

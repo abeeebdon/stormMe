@@ -89,7 +89,7 @@ export function useAddRoomMemberMutation() {
   const invalidate = useInvalidateWorkspace();
 
   return useMutation({
-    mutationFn: (input: { roomId: string; email: string }) =>
+    mutationFn: (input: { roomId: string; name: string; email: string }) =>
       repository.addRoomMember(input),
     onSuccess: (result) => {
       if (!result.error) {
@@ -176,8 +176,22 @@ export function usePromoteRoomMemberMutation() {
   const invalidate = useInvalidateWorkspace();
 
   return useMutation({
-    mutationFn: (input: { roomId: string; email: string }) =>
+    mutationFn: (input: { roomId: string; email: string; name: string }) =>
       repository.promoteRoomAdmin(input),
+    onSuccess: (result) => {
+      if (!result.error) {
+        return invalidate();
+      }
+    },
+  });
+}
+
+export function useRemoveRoomMemberMutation() {
+  const invalidate = useInvalidateWorkspace();
+
+  return useMutation({
+    mutationFn: (input: { roomId: string; email: string }) =>
+      repository.removeRoomMember(input),
     onSuccess: (result) => {
       if (!result.error) {
         return invalidate();
