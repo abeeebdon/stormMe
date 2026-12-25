@@ -1,7 +1,5 @@
 "use client";
 
-import { useViewer, useWorkspaceQuery } from "@/features/rooms/hooks";
-import { canOpenRoom, getRoomFor } from "@/features/rooms/room-access";
 import { RoomDetails } from "./room-details";
 import { RoomMissing } from "./room-missing";
 import { ScreenLoading } from "./screen-loading";

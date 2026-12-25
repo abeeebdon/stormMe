@@ -8,7 +8,6 @@ import { useAppSelector } from "@/store/hooks";
 
 const RoomScreen = ({ roomId }: { roomId: string }) => {
   const { data: room, isPending } = useGetRoom(roomId);
-  console.log(room);
   const viewer = useAppSelector((state) => state.auth.viewer);
 
   if (isPending) {

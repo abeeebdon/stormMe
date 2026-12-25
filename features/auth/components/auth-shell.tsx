@@ -22,7 +22,7 @@ const highlights = [
 
 export function AuthShell({ children }: { children: ReactNode }) {
   return (
-    <div className="min-h-dvh bg-surface-muted lg:grid lg:grid-cols-2">
+    <section className="min-h-dvh bg-surface-muted lg:grid lg:grid-cols-2">
       <aside className="relative hidden min-h-dvh overflow-hidden bg-purple-400/10 p-10 text-foreground lg:flex lg:flex-col lg:justify-between xl:p-14">
         <div className="pointer-events-none absolute -left-24 -top-24 h-80 w-80 rounded-full bg-primary/30 blur-3xl" />
         <div className="pointer-events-none absolute -right-24 -bottom-24 h-100 w-80 rounded-full bg-primary-surface  blur-2xl" />
@@ -80,7 +80,7 @@ export function AuthShell({ children }: { children: ReactNode }) {
       <main className="flex min-h-dvh flex-col justify-center px-4 py-8 sm:px-8 lg:px-10 xl:px-16">
         <div className="mx-auto w-full max-w-md">
           <Link
-            href="/login"
+            href="/"
             className="mb-6 flex w-fit items-center gap-2.5 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary lg:hidden"
           >
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-linear-to-br from-swatch-violet to-swatch-azure text-swatch-foreground shadow-lg shadow-primary/25">
@@ -91,7 +91,7 @@ export function AuthShell({ children }: { children: ReactNode }) {
             </span>
           </Link>
 
-          <div className="rounded-3xl border border-border/80 bg-surface p-6 shadow-xl shadow-night/5 sm:p-8">
+          <div className="rounded-3xl md:border border-border/80 md:bg-surface md:p-6 md:shadow-xl shadow-night/5 sm:p-8">
             {children}
           </div>
 
@@ -100,6 +100,6 @@ export function AuthShell({ children }: { children: ReactNode }) {
           </p>
         </div>
       </main>
-    </div>
+    </section>
   );
 }

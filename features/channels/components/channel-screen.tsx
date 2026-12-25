@@ -23,7 +23,6 @@ export function ChannelScreen({
   const dispatch = useAppDispatch();
   const viewer = useAppSelector((state) => state.auth.viewer);
   const { data: room } = useGetRoom(roomId);
-
   const { data: channel, isPending } = useGetSingleChannel(roomId, channelId);
   const message = messageId
     ? channel?.messages.find((item) => item.id === messageId)

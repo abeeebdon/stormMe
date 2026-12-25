@@ -1,7 +1,8 @@
 "use client";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { api, toActionResult } from "@/lib/api";
+import { invalidateQueries } from "@/lib/providers/react-query";
 import type { Role } from "@/features/auth/role";
 import { workspaceQueryKey } from "@/features/rooms/hooks";
 import type { Room } from "@/features/rooms/roomType";
@@ -85,19 +86,7 @@ export function useAdminQuestionsQuery(limit = 6) {
   });
 }
 
-function useInvalidateAdmin() {
-  const queryClient = useQueryClient();
-
-  return () => {
-    void queryClient.invalidateQueries({ queryKey: adminAccountsQueryKey });
-    void queryClient.invalidateQueries({ queryKey: adminOverviewQueryKey });
-    void queryClient.invalidateQueries({ queryKey: adminRoomsQueryKey });
-  };
-}
-
 export function useAssignUserRoleMutation() {
-  const invalidate = useInvalidateAdmin();
-
   return useMutation({
     mutationFn: (input: { email: string; role: Role }) =>
       toActionResult(
@@ -108,15 +97,15 @@ export function useAssignUserRoleMutation() {
       ),
     onSuccess: (result) => {
       if (!result.error) {
-        return invalidate();
+        void invalidateQueries(adminAccountsQueryKey);
+        void invalidateQueries(adminOverviewQueryKey);
+        void invalidateQueries(adminRoomsQueryKey);
       }
     },
   });
 }
 
 export function useAddSuperAdminMutation() {
-  const invalidate = useInvalidateAdmin();
-
   return useMutation({
     mutationFn: (input: { email: string }) =>
       toActionResult(
@@ -127,16 +116,15 @@ export function useAddSuperAdminMutation() {
       ),
     onSuccess: (result) => {
       if (!result.error) {
-        return invalidate();
+        void invalidateQueries(adminAccountsQueryKey);
+        void invalidateQueries(adminOverviewQueryKey);
+        void invalidateQueries(adminRoomsQueryKey);
       }
     },
   });
 }
 
 export function useDeleteRoomMutation() {
-  const queryClient = useQueryClient();
-  const invalidate = useInvalidateAdmin();
-
   return useMutation({
     mutationFn: (roomId: string) =>
       toActionResult(
@@ -146,8 +134,10 @@ export function useDeleteRoomMutation() {
       ),
     onSuccess: (result) => {
       if (!result.error) {
-        void queryClient.invalidateQueries({ queryKey: workspaceQueryKey });
-        return invalidate();
+        void invalidateQueries(workspaceQueryKey);
+        void invalidateQueries(adminAccountsQueryKey);
+        void invalidateQueries(adminOverviewQueryKey);
+        void invalidateQueries(adminRoomsQueryKey);
       }
     },
   });

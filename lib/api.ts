@@ -1,4 +1,5 @@
-import { getAccessToken } from "@/features/auth/token";
+import { isAuthRoute } from "@/features/auth/route-rules";
+import { getAccessToken, removeAccessToken } from "@/features/auth/token";
 
 /** Error thrown for non-2xx API responses; carries the HTTP status. */
 export class ApiError extends Error {
@@ -11,13 +12,6 @@ export class ApiError extends Error {
   }
 }
 
-/**
- * Base URL for the stormMe API.
- *
- * Defaults to same-origin `/api` (forwarded to the backend by a Next.js
- * rewrite). Set `NEXT_PUBLIC_API_URL` to call a backend on another origin
- * directly, e.g. `http://localhost:3000/api`.
- */
 export const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? "/api";
 
 /** Standard envelope the backend wraps every response in. */
@@ -49,16 +43,6 @@ function isApiEnvelope<T>(body: unknown): body is ApiEnvelope<T> {
   return "data" in inner && ("success" in inner || "error" in inner);
 }
 
-/**
- * Thin fetch wrapper for the stormMe API.
- *
- * - Prefixes every path with {@link API_BASE_URL} (same-origin by default).
- * - Sets `Content-Type: application/json` when a body is present.
- * - Attaches `Authorization: Bearer <token>` when an access token is set.
- * - Unwraps the backend's `{ data: { data, success, error, ... }, message }` envelope.
- * - Treats `204` as a successful empty response.
- * - Throws `ApiError` (with the server's error message) on failure.
- */
 export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
   const headers = new Headers(init.headers);
   if (init.body) headers.set("Content-Type", "application/json");
@@ -79,6 +63,31 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
     | { error?: string }
     | T
     | null;
+
+  if (res.status === 503) {
+    throw new ApiError("Service unavailable. Please try again later.", 503);
+  }
+
+  if (res.status === 401) {
+    removeAccessToken();
+
+    if (
+      typeof window !== "undefined" &&
+      !isAuthRoute(window.location.pathname)
+    ) {
+      const next = `${window.location.pathname}${window.location.search}`;
+      const loginUrl = new URL(
+        `/login?next=${encodeURIComponent(next)}`,
+        window.location.origin,
+      );
+      window.location.assign(loginUrl.href);
+    }
+
+    const message =
+      (body as { error?: string } | null)?.error ??
+      "Your session has expired. Please sign in again.";
+    throw new ApiError(message, 401);
+  }
 
   if (isApiEnvelope<T>(body)) {
     const { data, error, status, success } = body.data;
@@ -104,10 +113,6 @@ export type ActionResult = {
   success?: string;
 };
 
-/**
- * Runs a mutation request and maps an `ApiError` to the `{ error }` shape the
- * UI already reads (`result.error`), while letting unexpected errors bubble up.
- */
 export async function toActionResult(
   request: Promise<unknown>,
 ): Promise<ActionResult> {

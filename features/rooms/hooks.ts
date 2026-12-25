@@ -1,9 +1,10 @@
 "use client";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { useEffect } from "react";
 import type { Viewer } from "@/features/auth/role";
 import { API_BASE_URL } from "@/lib/api";
+import { invalidateQueries } from "@/lib/providers/react-query";
 import { viewerSet } from "@/store/auth-slice";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import * as repository from "./repository";
@@ -66,83 +67,65 @@ export function useInviteQuery(inviteCode: string | null) {
   });
 }
 
-function useInvalidateWorkspace() {
-  const queryClient = useQueryClient();
-
-  return () => queryClient.invalidateQueries({ queryKey: workspaceQueryKey });
-}
-
 export function useCreateRoomMutation() {
-  const invalidate = useInvalidateWorkspace();
-
   return useMutation({
     mutationFn: (values: CreateRoomValues) => repository.createRoom(values),
-    // onSuccess: (result) => {
-    //   if (!result.error) {
-    //     return invalidate();
-    //   }
-    // },
+    onSuccess: (result) => {
+      if (!result.error) {
+        return invalidateQueries(workspaceQueryKey);
+      }
+    },
   });
 }
 
 export function useAddRoomMemberMutation() {
-  const invalidate = useInvalidateWorkspace();
-
   return useMutation({
     mutationFn: (input: { roomId: string; name: string; email: string }) =>
       repository.addRoomMember(input),
     onSuccess: (result) => {
       if (!result.error) {
-        return invalidate();
+        return invalidateQueries(workspaceQueryKey);
       }
     },
   });
 }
 
 export function useJoinRoomMutation() {
-  const invalidate = useInvalidateWorkspace();
-
   return useMutation({
     mutationFn: (roomId: string) => repository.joinRoom(roomId),
     onSuccess: (result) => {
       if (!result.error) {
-        return invalidate();
+        return invalidateQueries(workspaceQueryKey);
       }
     },
   });
 }
 
 export function useJoinRoomByInviteMutation() {
-  const invalidate = useInvalidateWorkspace();
-
   return useMutation({
     mutationFn: (input: { roomId: string; inviteCode: string }) =>
       repository.joinRoomByInvite(input),
     onSuccess: (result) => {
       if (!result.error) {
-        return invalidate();
+        return invalidateQueries(workspaceQueryKey);
       }
     },
   });
 }
 
 export function usePostQuestionMutation() {
-  const invalidate = useInvalidateWorkspace();
-
   return useMutation({
     mutationFn: (input: { roomId: string; channelId: string; text: string }) =>
       repository.postQuestion(input),
     onSuccess: (result) => {
       if (!result.error) {
-        return invalidate();
+        return invalidateQueries(workspaceQueryKey);
       }
     },
   });
 }
 
 export function usePostAnswerMutation() {
-  const invalidate = useInvalidateWorkspace();
-
   return useMutation({
     mutationFn: (input: {
       roomId: string;
@@ -152,49 +135,41 @@ export function usePostAnswerMutation() {
     }) => repository.postAnswer(input),
     onSuccess: (result) => {
       if (!result.error) {
-        return invalidate();
+        return invalidateQueries(["channel"]);
       }
     },
   });
 }
 
 export function useCreateChannelMutation() {
-  const invalidate = useInvalidateWorkspace();
-
   return useMutation({
     mutationFn: (input: { roomId: string } & CreateChannelValues) =>
       repository.createChannel(input),
-    onSuccess: (result) => {
-      if (!result.error) {
-        return invalidate();
-      }
+    onSuccess: () => {
+      invalidateQueries(["room"]);
     },
   });
 }
 
 export function usePromoteRoomMemberMutation() {
-  const invalidate = useInvalidateWorkspace();
-
   return useMutation({
     mutationFn: (input: { roomId: string; email: string; name: string }) =>
       repository.promoteRoomAdmin(input),
     onSuccess: (result) => {
       if (!result.error) {
-        return invalidate();
+        return invalidateQueries(workspaceQueryKey);
       }
     },
   });
 }
 
 export function useRemoveRoomMemberMutation() {
-  const invalidate = useInvalidateWorkspace();
-
   return useMutation({
     mutationFn: (input: { roomId: string; email: string }) =>
       repository.removeRoomMember(input),
     onSuccess: (result) => {
       if (!result.error) {
-        return invalidate();
+        return invalidateQueries(workspaceQueryKey);
       }
     },
   });

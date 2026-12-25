@@ -2,6 +2,7 @@
 
 import { Button } from "@/components/ui/button";
 import { FieldGroup } from "@/components/ui/field";
+import Spinner from "@/components/ui/spinner";
 import { login, resendOtp } from "@/features/auth/api";
 import { AuthHeading } from "@/features/auth/components/auth-heading";
 import { FormMessage } from "@/features/auth/components/form-message";
@@ -54,9 +55,12 @@ export function LoginForm() {
       });
       dispatch(viewerSet(data?.data));
       setAccessToken(data.accessToken, rememberMe);
-
+      console.log(data);
       const nextPath = sanitizeNextPath(
         new URLSearchParams(window.location.search).get("next"),
+        data.data.role?.toLowerCase() === "superadmin"
+          ? "superadmin"
+          : "member",
       );
       router.push(nextPath);
     } catch (error) {
@@ -155,8 +159,14 @@ export function LoginForm() {
         </div>
 
         <SubmitButton type="submit" disabled={isSubmitting}>
-          {isSubmitting ? "Signing in..." : "Sign in"}
-          <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          {isSubmitting ? (
+            <Spinner />
+          ) : (
+            <>
+              <span>Sign in</span>
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </>
+          )}
         </SubmitButton>
       </form>
 

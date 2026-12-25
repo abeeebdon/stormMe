@@ -22,8 +22,9 @@ export function ChannelChat({
   canPostQuestions,
   selectedMessageId = null,
 }: ChannelChatProps) {
+
+  console.log(selectedMessageId);
   const postAnswer = usePostAnswerMutation();
-  const ChannelIcon = channelIcons[channel.icon];
   const hasUnread = channel.unread > 0;
   const selectedMessage = selectedMessageId
     ? (channel.messages.find((message) => message.id === selectedMessageId) ??
@@ -60,12 +61,6 @@ export function ChannelChat({
             >
               <ArrowLeft className="h-5 w-5" aria-hidden="true" />
             </Link>
-
-            <span
-              className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-linear-to-br ${channel.accent} text-swatch-foreground shadow-sm ring-1 ring-inset ring-night-foreground/20`}
-            >
-              <ChannelIcon className="h-5 w-5" aria-hidden="true" />
-            </span>
 
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-x-2 gap-y-1">

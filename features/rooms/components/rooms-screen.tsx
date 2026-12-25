@@ -19,7 +19,8 @@ import { Button } from "@/components/ui/button";
 
 export function RoomsScreen() {
   const viewer = useAppSelector((state) => state.auth.viewer);
-  const { data: workspace, isPending } = useWorkspaceQuery();
+
+  const { data: workspace } = useWorkspaceQuery();
   const lastRoomId = useAppSelector((state) => state.ui.lastRoomId);
   const lastChannelId = useAppSelector((state) => state.ui.lastChannelId);
   const [showCreateRoom, setShowCreateRoom] = useState(false);
@@ -111,20 +112,20 @@ export function RoomsScreen() {
           />
 
           <section aria-labelledby="your-rooms-heading">
-            <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center justify-between gap-2 my-6">
               <h2
                 id="your-rooms-heading"
-                className="text-sm font-bold uppercase tracking-[0.14em] text-muted-foreground"
+                className=" font-bold uppercase tracking-[0.14em] text-muted-foreground"
               >
                 Your rooms
               </h2>
               <Button
                 type="button"
-                className="mt-4 h-10 w-full rounded-xl text-sm font-semibold sm:w-auto sm:px-5"
+                className="  rounded-xl text-sm font-semibold sm:w-auto sm:px-5"
                 onClick={() => setShowCreateRoom(true)}
               >
                 <Plus className="h-4 w-4" aria-hidden="true" />
-                Create room
+                <span className="hidden md:block">Create room</span>
               </Button>
             </div>
             {myRooms.length > 0 ? (

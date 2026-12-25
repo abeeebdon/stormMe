@@ -292,11 +292,6 @@ export function RoomDetails({ room }: RoomDetailsProps) {
                     href={`/rooms/${room.id}/channels/${channel.id}`}
                     className="flex items-center gap-3 rounded-2xl border border-border/80 bg-surface px-3 py-2.5 transition-colors hover:border-primary/40 hover:bg-primary-surface/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                   >
-                    <span
-                      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-linear-to-br ${channel.accent} text-swatch-foreground shadow-sm ring-1 ring-inset ring-night-foreground/20`}
-                    >
-                      <Hash className="h-4 w-4" aria-hidden="true" />
-                    </span>
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-semibold text-foreground">
                         #{channel.name}
