@@ -3,7 +3,6 @@ import {
   MessageSquare,
   Palette,
   Settings,
-  UserRound,
   type LucideIcon,
 } from "lucide-react";
 import type { Metadata } from "next";

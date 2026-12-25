@@ -11,7 +11,6 @@ export function RoomCard({ room }: { room: Room }) {
   const viewerEmail = viewer?.email?.trim().toLowerCase();
   const isOwnRoom = Boolean(viewerEmail) && room.adminEmails[0] === viewerEmail;
   const unread = getRoomUnread(room);
-  console.log(room);
   return (
     <Link
       href={`/rooms/${room.id}`}

@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import {
+  getAllDiscoverableRooms,
   getAllRooms,
   getMyRooms,
   getRoomsDetails,
@@ -9,6 +10,13 @@ export const useGetAllRooms = () => {
   return useQuery({
     queryKey: ["rooms"],
     queryFn: () => getAllRooms(),
+  });
+};
+
+export const useGetAllDiscoverableRooms = (query?: string) => {
+  return useQuery({
+    queryKey: ["rooms", query],
+    queryFn: () => getAllDiscoverableRooms(query),
   });
 };
 

@@ -1,41 +1,19 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { Search } from "lucide-react";
+import { useDebounce } from "use-debounce";
 import { Input } from "@/components/ui/input";
 import { DiscoverRoomCard } from "./discover-room-card";
 import { RoomCard } from "./room-card";
-import type { Room } from "../roomType";
-import { useGetAllRooms } from "../hooks/useGetRooms";
+import { useGetAllDiscoverableRooms } from "../hooks/useGetRooms";
+import { RoomCardSkeleton } from "./room-card-skeleton";
 
-type RoomSearchProps = {
-  rooms: Room[];
-};
-
-export function RoomSearch({ rooms }: RoomSearchProps) {
+export function RoomSearch() {
   const [query, setQuery] = useState("");
-  const trimmed = query.trim();
-  const needle = trimmed.toLowerCase();
-  const { data, isPending } = useGetAllRooms();
-  console.log(data);
-  const results = useMemo(() => {
-    if (!needle) {
-      return rooms.filter((room) => !room.joined);
-    }
-
-    return rooms.filter((room) => {
-      const haystack = [
-        room.name,
-        room.description,
-        ...room.channels.map((channel) => channel.name),
-      ]
-        .join(" ")
-        .toLowerCase();
-
-      return haystack.includes(needle);
-    });
-  }, [rooms, needle]);
-  console.log(results);
+  const [debouncedQuery] = useDebounce(query, 300);
+  const trimmed = debouncedQuery.trim().toLowerCase();
+  const { data: rooms, isPending } = useGetAllDiscoverableRooms(trimmed);
   return (
     <section aria-labelledby="find-room-heading">
       <h2
@@ -61,10 +39,17 @@ export function RoomSearch({ rooms }: RoomSearchProps) {
           className="h-10 rounded-xl bg-surface pl-9"
         />
       </div>
-
-      {results.length > 0 ? (
+      {isPending ? (
+        <ul className="mt-3 grid gap-3 sm:grid-cols-2">
+          {Array.from({ length: 4 }).map((_, index) => (
+            <li key={index}>
+              <RoomCardSkeleton />
+            </li>
+          ))}
+        </ul>
+      ) : rooms && rooms?.length > 0 ? (
         <ul className="mt-4 grid gap-3 sm:grid-cols-2">
-          {results.map((room) => (
+          {rooms.map((room) => (
             <li key={room.id}>
               {room.joined ? (
                 <RoomCard room={room} />

@@ -7,7 +7,10 @@ export function getMyRooms(): Promise<Room[]> {
 }
 
 /** Fetches rooms the viewer can discover and join, optionally filtered by `q` (`GET /api/rooms/discoverable`). */
-export function getAllRooms(query?: string): Promise<Room[]> {
+export function getAllRooms(): Promise<Room[]> {
+  return api<Room[]>(`/rooms`);
+}
+export function getAllDiscoverableRooms(query?: string): Promise<Room[]> {
   const search = query ? `?q=${encodeURIComponent(query)}` : "";
   return api<Room[]>(`/rooms/discoverable${search}`);
 }
